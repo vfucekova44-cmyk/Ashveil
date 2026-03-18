@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <title>Prihlásenie | PC Shop</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; display: flex; justify-content: center; padding-top: 50px; }
+        .form-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 300px; transition: transform 0.3s; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; box-sizing: border-box; transition: background 0.3s; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .error { border-color: red; animation: shake 0.2s ease-in-out 0s 2; }
+        @keyframes shake { 0%, 100% { margin-left: 0; } 25% { margin-left: -5px; } 75% { margin-left: 5px; } }
+    </style>
+</head>
+<body>
+    <div class="form-card" id="card">
+        <h2>Prihlásenie</h2>
+        <input type="text" id="user" placeholder="Používateľské meno">
+        <input type="password" id="pass" placeholder="Heslo">
+        <label><input type="checkbox" onclick="togglePass()" style="width: auto;"> Ukázať heslo</label>
+        <button onclick="validate()">Prihlásiť sa</button>
+    </div>
+
+    <script>
+        // 1. Efekt: Zmena farby pri fokuse
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(i => {
+            i.onfocus = () => i.style.background = "#eefaff";
+            i.onblur = () => i.style.background = "white";
+        });
+
+        // 2. Efekt: Zobrazenie/skrytie hesla
+        function togglePass() {
+            let x = document.getElementById("pass");
+            x.type = x.type === "password" ? "text" : "password";
+        }
+
+        // 3. Efekt: Validácia + Animácia trasenia
+function validate() {
+    let user = document.getElementById("user");
+    let pass = document.getElementById("pass");
+
+    // Jednoduchá kontrola, či polia nie sú prázdne
+    if(user.value === "" || pass.value === "") {
+        // Efekt trasenia pri chybe
+        user.classList.add("error");
+        pass.classList.add("error");
+        
+        setTimeout(() => {
+            user.classList.remove("error");
+            pass.classList.remove("error");
+        }, 500);
+
+        alert("Musíte vyplniť meno aj heslo!");
+    } else {
+        // 1. Efekt: Upozornenie na úspech
+        alert("Prihlásenie úspešné! Presmerovávam na hlavné menu...");
+        
+        // 2. Efekt: Presmerovanie na inú stránku
+        // Tu zadaj presný názov súboru tvojho menu
+        window.location.href = "menu.html"; 
+    }
+}
+    </script>
+</body>
+</html>

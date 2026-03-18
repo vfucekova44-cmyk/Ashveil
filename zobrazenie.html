@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <title>Sklad PC komponentov</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; transition: 0.5s; padding: 20px; }
+        .dark { background: #222; color: white; }
+        
+        /* Kontajner pre karty */
+        #list { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 20px; }
+        
+        .card { 
+            border: 1px solid #ddd; 
+            padding: 15px; 
+            border-radius: 10px;
+            width: 180px; 
+            text-align: center;
+            background: white;
+            color: black;
+            transition: 0.3s;
+        }
+        .dark .card { background: #333; color: white; border-color: #444; }
+        
+        img { width: 100px; height: 100px; cursor: pointer; transition: transform 0.3s; object-fit: contain; }
+        
+        .nav-bar { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
+        input { padding: 8px; border-radius: 5px; border: 1px solid #ccc; flex-grow: 1; }
+        button { padding: 8px 15px; cursor: pointer; border-radius: 5px; border: none; background: #007bff; color: white; }
+        .btn-danger { background: #dc3545; }
+    </style>
+</head>
+<body onload="nacitajSklad()">
+
+    <div class="nav-bar">
+        <button onclick="window.location.href='menu.html'">🏠 Menu</button>
+        <button onclick="toggleDark()">Režim</button>
+        <input type="text" id="search" placeholder="Hľadať komponent..." onkeyup="filter()">
+        <button class="btn-danger" onclick="vymazatSklad()">Vymazať sklad</button>
+    </div>
+
+    <h2>Dostupné komponenty v sklade</h2>
+    <div id="list">
+        </div>
+
+    <script>
+        // --- FUNKCIA NA NAČÍTANIE DÁT Z UPLOADU ---
+        function nacitajSklad() {
+            const list = document.getElementById("list");
+            // Získame dáta pod rovnakým kľúčom, aký sme použili v upload.html
+            const sklad = JSON.parse(localStorage.getItem("skladKomponentov") || "[]");
+            
+            // Vyčistíme zoznam (aby tam neostali staré veci)
+            list.innerHTML = "";
+
+            if (sklad.length === 0) {
+                list.innerHTML = "<p>Sklad je momentálne prázdny. Pridajte niečo cez nahrávanie.</p>";
+                return;
+            }
+
+            sklad.forEach(polozka => {
+                const card = document.createElement("div");
+                card.className = "card";
+                card.innerHTML = `
+                    <strong>${polozka.nazov}</strong><br>
+                    <img src="https://cdn-icons-png.flaticon.com/512/900/900618.png" onclick="zoom(this)">
+                    <p>${polozka.cena} € s DPH</p>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // 1. Efekt: Filtrovanie (Vyhľadávanie)
+        function filter() {
+            let val = document.getElementById("search").value.toUpperCase();
+            let cards = document.querySelectorAll(".card");
+            cards.forEach(c => {
+                let text = c.innerText.toUpperCase();
+                c.style.display = text.includes(val) ? "" : "none";
+            });
+        }
+
+        // 2. Efekt: Zoom obrázka
+        function zoom(img) {
+            img.style.transform = img.style.transform === "scale(1.5)" ? "scale(1)" : "scale(1.5)";
+        }
+
+        // 3. Efekt: Dark Mode (pre celú stránku)
+        function toggleDark() {
+            document.body.classList.toggle("dark");
+        }
+
+        // Funkcia na vyčistenie skladu
+        function vymazatSklad() {
+            if(confirm("Naozaj chcete vymazať celý sklad?")) {
+                localStorage.removeItem("skladKomponentov");
+                nacitajSklad();
+            }
+        }
+    </script>
+</body>
+</html>

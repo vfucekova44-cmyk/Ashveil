@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <title>Pridať komponent | PC Shop</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f4f4; }
+        .container { max-width: 500px; margin: 50px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        #drop-zone { border: 3px dashed #ccc; padding: 30px; text-align: center; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .progress-bg { width: 100%; background: #ddd; height: 20px; display: none; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+        .progress-bar { width: 0%; background: #4caf50; height: 100%; transition: 0.1s; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .btn-add { background: #007bff; color: white; }
+        .btn-back { background: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Pridať nový komponent</h2>
+        
+        <div id="drop-zone" onmouseover="this.style.borderColor='#007bff'" onmouseout="this.style.borderColor='#ccc'">
+            Sem presuňte obrázok komponentu
+        </div>
+
+        <input type="text" id="nazov" placeholder="Názov (napr. NVIDIA RTX 4090)">
+        <input type="number" id="cena" placeholder="Cena v € bez DPH" oninput="calcVAT(this.value)">
+        
+        <p id="total" style="font-weight: bold;">Cena s DPH (20%): 0.00 €</p>
+
+        <div class="progress-bg" id="pb-bg">
+            <div class="progress-bar" id="pb"></div>
+        </div>
+
+        <button class="btn-add" onclick="startUpload()">Nahrať do skladu</button>
+        <button class="btn-back" onclick="window.location.href='menu.html'">⬅ Späť do menu</button>
+    </div>
+
+    <script>
+        // 1. Efekt: Výpočet DPH v reálnom čase
+        function calcVAT(val) {
+            let total = val * 1.2;
+            document.getElementById("total").innerText = "Cena s DPH (20%): " + (val ? total.toFixed(2) : "0.00") + " €";
+        }
+
+        // 2. Efekt: Simulácia Progress Baru a UKLADANIE DÁT
+        function startUpload() {
+            let meno = document.getElementById("nazov").value;
+            let cenaBezDPH = document.getElementById("cena").value;
+
+            if(meno.trim() === "" || cenaBezDPH === "") {
+                return alert("Vyplňte názov aj cenu!");
+            }
+
+            // Zobrazenie progress baru
+            document.getElementById("pb-bg").style.display = "block";
+            let pb = document.getElementById("pb");
+            let w = 0;
+
+            let interval = setInterval(() => {
+                w += 10;
+                pb.style.width = w + "%";
+
+                if(w >= 100) {
+                    clearInterval(interval);
+                    
+                    // --- LOGIKA PRENOSU DÁT ---
+                    // 1. Načítame starý sklad z pamäte (ak tam nie je, vytvoríme prázdny zoznam)
+                    let aktualnySklad = JSON.parse(localStorage.getItem("skladKomponentov") || "[]");
+                    
+                    // 2. Vytvoríme nový objekt s dátami
+                    let novyKus = {
+                        nazov: meno,
+                        cena: (cenaBezDPH * 1.2).toFixed(2)
+                    };
+
+                    // 3. Pridáme ho do zoznamu a uložíme späť
+                    aktualnySklad.push(novyKus);
+                    localStorage.setItem("skladKomponentov", JSON.stringify(aktualnySklad));
+
+                    alert("Komponent '" + meno + "' bol úspešne uložený!");
+                    window.location.href = "zobrazenie.html"; // Presun do skladu
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
